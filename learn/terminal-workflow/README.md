@@ -5,7 +5,7 @@
 **Assumptions (change me if wrong):**
 - You're a strong programmer; the terminal is the new part.
 - Shell is **bash** (Ubuntu on WSL2 default). Everything works in zsh with tiny changes.
-- You said you like "Ink" for markdown: Ink is the React-for-CLI library behind Claude Code's rendering. A standalone tool with the same feel is **glow**; alternatives are `bat`, `mdcat` and Python's `rich`. Lesson 5 covers them.
+- Markdown viewer: you use **`ink`** (standalone terminal reader, v0.16). Lesson 5 is built around it, with `glow`/`rich` as fallbacks for servers.
 - AlpaSim / Alpamayo: I don't invent their commands. Lesson 7 teaches the *workflow* that applies to them (containers, remote GPU boxes, bags/logs) and tells you where to plug in their own README commands.
 
 ## Lessons
@@ -34,7 +34,7 @@ sudo apt install -y tmux vim ripgrep fd-find fzf bat jq git rsync sqlite3 \
 mkdir -p ~/.local/bin
 ln -sf "$(command -v fdfind)" ~/.local/bin/fd
 ln -sf "$(command -v batcat)" ~/.local/bin/bat
-# glow (markdown renderer): https://github.com/charmbracelet/glow  (snap install glow, or the .deb from releases)
+# ink: you already have it. Optional fallback: glow (snap install glow)
 ```
 Make sure `~/.local/bin` is on your `PATH`.
 

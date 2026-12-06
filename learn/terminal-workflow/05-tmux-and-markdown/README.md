@@ -1,4 +1,4 @@
-# Lesson 5 — tmux & markdown preview
+# Lesson 5 — tmux & markdown preview (with `ink`)
 
 **Prerequisites:** [Lessons 1–4](../04-compare-and-git/).
 
@@ -65,15 +65,36 @@ Drive other panes with `tmux send-keys -t <pane> 'cmd' C-m` — the same mechani
 
 **4. Long jobs over SSH — the killer feature.** `ssh gpu-box`, `tmux new -s train`, start the job, `Ctrl-b d`, close your laptop. Tomorrow: `ssh gpu-box`, `tmux attach -t train`. (More in Lesson 6.)
 
-**5. Previewing markdown in the terminal.** You like Ink — the React-for-CLI library behind Claude Code's output. For standalone files, similar-looking tools:
+**5. Previewing markdown in the terminal — `ink` first.** `ink` (v0.16 here; a standalone reader, not the React library of the same name) is the main tool in this course. Check your terminal with `ink doctor`. On Windows Terminal + WSL2 it reports `ink will use = Sixel`, so images work, and the PNG/SVG decoder self-tests pass.
+```bash
+ink README.md                 # read; keys: see `ink keybindings`
+ink outline README.md         # heading structure (jump around big docs)
+ink stats README.md           # document statistics
+ink diff old.md new.md        # what changed between two markdown files
+ink doctor                    # terminal diagnostics (images, colour, clipboard)
+ink --image-protocol halfblocks README.md   # fallback if images are blank/garbled
+ink shell-setup               # prints bash/zsh/fish integration snippets
+```
+**Find out what your `ink` renders:** open `examples/ink-test/ink-test.md` (PNG, SVG, inline and block math, a Mermaid block, table, task list). ⚠️ I couldn't run `ink` here, so I don't know which sections render. Record your results:
+
+| Section | Renders? |
+|---------|----------|
+| PNG / SVG | |
+| Math | |
+| Mermaid | |
+| Table / task list / code | |
+
+If math or Mermaid show as raw text, pre-render them to images (e.g. `npx -p @mermaid-js/mermaid-cli mmdc -i x.mmd -o x.svg`, then `![](x.svg)`; SVG is supported per `doctor`), or use a browser preview for those docs.
+
+Images inside tmux: Sixel may not pass through unless your tmux was built with sixel support. Test `ink examples/ink-test/ink-test.md` inside a tmux pane; if images break there, use `--image-protocol halfblocks` or view in a plain window.
+
+**Fallbacks** for servers where `ink` isn't installed (text-only rendering):
 
 | Tool | Install | Use | Notes |
 |------|---------|-----|-------|
-| **glow** | `snap install glow` / releases `.deb` / `go install github.com/charmbracelet/glow@latest` ⚠️ | `glow README.md`, `glow -p README.md` (pager), `glow` (browse dir TUI) | Closest to the "Claude Code look" |
-| **rich** (python) | `apt install python3-rich` | `python3 -m rich.markdown docs/NOTES.md` | ✅ verified; tables, code blocks, quotes render |
-| **bat** | `apt install bat` (cmd `batcat`) | `bat docs/NOTES.md` | Syntax highlighting, not rendering; great for code |
-| **mdcat** | `cargo install mdcat` / releases ⚠️ | `mdcat docs/NOTES.md` | Renders images in some terminals |
-| **frogmouth** | `pipx install frogmouth` ⚠️ | `frogmouth docs/NOTES.md` | Full TUI markdown browser |
+| **glow** | `snap install glow` / releases `.deb` ⚠️ | `glow -p README.md` | Good text rendering, no images |
+| **rich** (python) | `apt install python3-rich` | `python3 -m rich.markdown docs/NOTES.md` | ✅ verified; tables, code, quotes |
+| **bat** | `apt install bat` (cmd `batcat`) | `bat docs/NOTES.md` | Highlights source, doesn't render |
 
 Verified output of `python3 -m rich.markdown docs/NOTES.md` (abridged):
 ```
@@ -93,11 +114,8 @@ The filter does two things:
   max_range   80.0      m
   ground_z    -1.6      m
 ```
-Make it one keystroke away:
-```bash
-alias md='glow -p'              # or: alias md='python3 -m rich.markdown'
-```
-Live preview while you edit: `ls docs/*.md | entr -c glow docs/NOTES.md` (`apt install entr`) in a tmux pane next to vim — re-renders on each save.
+Make it one keystroke away: `alias md='ink'` (on servers without it: `alias md='python3 -m rich.markdown'`).
+Live preview while editing: `ls docs/*.md | entr -c ink docs/NOTES.md` (`apt install entr`) in a tmux pane next to vim.
 
 ## Common mistakes
 1. **Pressing `Ctrl-b d` then `exit`-ing the shell** — `exit` *kills* the pane; detach with `Ctrl-b d` to keep things alive.
@@ -107,26 +125,26 @@ Live preview while you edit: `ls docs/*.md | entr -c glow docs/NOTES.md` (`apt i
 5. **Layout script hard-codes pane numbers** — breaks when `base-index` differs; use pane ids.
 
 ## Check yourself
-1. What happens to your processes if the SSH connection drops while inside tmux?  2. How do you zoom one pane fullscreen?  3. How do you scroll back through output?  4. Which tool renders markdown (not just highlights it)?  5. How do you start a process in another pane from a script?
+1. What happens to your processes if the SSH connection drops while inside tmux?  2. How do you zoom one pane fullscreen?  3. How do you scroll back through output?  4. Which command shows how `ink` negotiated image support in your terminal?  5. How do you start a process in another pane from a script?
 
 <details><summary>Answers</summary>
 
 1. They keep running; reattach with `tmux attach`.
 2. `prefix z`.
 3. `prefix [` then PgUp / arrows / `/` search; `q` to leave.
-4. glow, mdcat, rich.markdown, frogmouth (bat only highlights).
+4. `ink doctor` (see its graphics protocol section).
 5. `tmux send-keys -t <pane> 'cmd' C-m`.
 </details>
 
 ## Exercises
 1. **(easy)** Install `examples/tmux.conf`, start a session, split into 3 panes, detach and re-attach.
 2. **(medium)** Modify `dev_layout.sh` to add a second window `sim` with two panes (server, client), staying idempotent. Solution: `exercises/solutions/01.sh`.
-3. **(medium)** Preview `docs/NOTES.md` with two different tools and note which you prefer.
+3. **(medium)** Open `examples/ink-test/ink-test.md` in `ink`, fill in the results table, then run `ink outline` and `ink stats` on `docs/NOTES.md`.
 4. **(hard)** Write `md-watch.sh <file>` that opens a tmux split to the right which re-renders the file whenever it changes (use `entr` or a `while inotifywait` loop).
 
 ## Recap
 - tmux = persistent sessions + panes; learn prefix, `d`, `c`, `%`/`"`, `[`, `z`.
 - Script layouts with pane ids and `send-keys`.
-- Markdown: glow for the best look, `rich.markdown` anywhere Python is.
+- Markdown: `ink` (Sixel images in Windows Terminal), with `rich.markdown`/`glow` as server fallbacks.
 
 **Next:** [Lesson 6 — Remote servers](../06-remote-servers/).
