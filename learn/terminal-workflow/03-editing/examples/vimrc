@@ -1,0 +1,22 @@
+" Minimal, sane vim config. Copy to ~/.vimrc (neovim: ~/.config/nvim/init.vim)
+set nocompatible
+syntax on
+filetype plugin indent on
+let mapleader = " "
+set number relativenumber      " relative numbers make 5j / 12k easy
+set hidden                     " switch buffers without saving
+set ignorecase smartcase       " case-insensitive unless you type a capital
+set incsearch hlsearch         " live search, highlight matches
+set expandtab shiftwidth=2 tabstop=2
+set scrolloff=5 mouse=a        " mouse still works while you transition!
+set clipboard=unnamedplus      " yank to the system clipboard
+set splitright splitbelow
+if executable('rg')            " :grep uses ripgrep; results go to the quickfix list
+  set grepprg=rg\ --vimgrep\ --smart-case
+  set grepformat=%f:%l:%c:%m
+endif
+nnoremap <leader>w :w<CR>
+nnoremap <leader>g :grep<Space>
+nnoremap <leader>n :cnext<CR>
+nnoremap <leader>p :cprev<CR>
+nnoremap <Esc><Esc> :nohlsearch<CR>

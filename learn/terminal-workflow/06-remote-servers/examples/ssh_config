@@ -1,0 +1,26 @@
+# ~/.ssh/config — example. Hostnames are fictional.
+Host *
+  ServerAliveInterval 30        # keep NAT/VPN from dropping idle sessions
+  ServerAliveCountMax 4
+  AddKeysToAgent yes
+  ControlMaster auto            # reuse one connection for many ssh/scp/rsync calls
+  ControlPath ~/.ssh/cm-%r@%h:%p
+  ControlPersist 10m
+
+Host bastion
+  HostName bastion.example-av.net
+  User allen
+
+Host gpu1 gpu2
+  HostName %h.lab.example-av.net
+  User allen
+  ProxyJump bastion             # hop through the bastion transparently
+  IdentityFile ~/.ssh/id_ed25519
+
+Host sim
+  HostName gpu1.lab.example-av.net
+  User allen
+  ProxyJump bastion
+  LocalForward 2000 localhost:2000   # CARLA RPC port
+  LocalForward 8765 localhost:8765   # Foxglove WebSocket
+  LocalForward 6006 localhost:6006   # TensorBoard
